@@ -1,0 +1,8 @@
+bulddir
+fux/.pio
+fux/.vscode/.browse.c_cpp.db*
+fux/.vscode/c_cpp_properties.json
+fux/.vscode/launch.json
+fux/.vscode/ipch
+!subprojects/*.wrap
+subprojects/*

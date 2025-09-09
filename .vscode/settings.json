@@ -1,0 +1,9 @@
+{
+    "C_Cpp.default.compileCommands": "c:\\Users\\jasinco\\Documents\\arduino_rpc\\builddir/compile_commands.json",
+    "C_Cpp.default.configurationProvider": "mesonbuild.mesonbuild",
+    "C_Cpp.errorSquiggles": "disabled",
+    "files.associations": {
+        "ostream": "cpp",
+        "system_error": "cpp"
+    }
+}
