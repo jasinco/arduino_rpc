@@ -16,8 +16,6 @@ extern "C"
     #pragma pack()
 
     typedef struct packet packet_t;
-    extern void (*functions[])(void);
-    extern uint16_t functions_len;
     typedef size_t (*dataflow)(uint8_t *data, uint16_t length);
 }
 
@@ -30,7 +28,7 @@ class Transceiver{
     bool _async = false;
     public:
     packet_t _rx,_tx;
-    Transceiver(dataflow flush, dataflow receive, void (**_functions)(void), uint16_t &_functions_len, bool async = false);
+    Transceiver(dataflow flush, dataflow receive, void (**functions)(void), uint16_t &functions_len, bool async = false);
     void recv(bool *subloop_success = nullptr);
     void send(bool datagram, uint8_t function);
     uint16_t pkt_hash(packet_t &pkt);

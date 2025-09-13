@@ -7,7 +7,6 @@ project(
 )
 
 dependencies = [
-  dependency('fmt'),
   dependency('asio')
 ]
 

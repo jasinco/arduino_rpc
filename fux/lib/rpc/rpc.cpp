@@ -1,7 +1,6 @@
 #include "rpc.hpp"
 #include <string.h>
 
-
 #ifdef _HOST_
 #include "stdio.h"
 #endif
@@ -24,7 +23,7 @@ uint16_t crc16 (const uint8_t * data, size_t length)
     return crc;
 }
 
-Transceiver::Transceiver(dataflow flush, dataflow receive, void (**_functions)(void),uint16_t &_functions_len,bool async):_flush(flush),_receive(receive),_functions(functions),_functions_len(functions_len),_async(async){
+Transceiver::Transceiver(dataflow flush, dataflow receive, void (**functions)(void),uint16_t &functions_len,bool async):_flush(flush),_receive(receive),_functions(functions),_functions_len(functions_len),_async(async){
     _tx.start = 0xaa;
     memset(_tx.data, 0, 32 * sizeof(uint8_t));
 }
@@ -36,7 +35,7 @@ void Transceiver::recv(bool *subloop_success){
     // handle byte shift
     uint8_t *shift = (uint8_t*)memchr(&_rx, 0xaa, sizeof(_rx));
     uint8_t diff = shift - (uint8_t *)&_rx;
-    if (diff!=0){
+    if (diff!=0 && shift != NULL){
         memmove(&_rx, shift, sizeof(_rx) - diff);
         #ifdef _HOST_
         printf("rx:%p 0xaa:%p diff:%d recvptr:%p\n", &_rx,shift, diff, shift+ sizeof(_rx) - diff);
@@ -53,6 +52,7 @@ void Transceiver::recv(bool *subloop_success){
         printf("\n");
         #endif
     }
+    bool crc_check = _rx.crc == pkt_hash(_rx);
     
     // stream crc check and resend tech
     if (!(_rx.type & 0x80)){
@@ -60,26 +60,24 @@ void Transceiver::recv(bool *subloop_success){
             *subloop_success = _rx.crc == pkt_hash(_rx);
             return;
         }
-        if (_rx.crc != pkt_hash(_rx)){
+        if (crc_check){
             _async = false;
             static uint8_t resend_mech = 0xff;
-            bool subloop = false;
             for (uint_fast8_t i =0;i<3;i++){
                 _flush(&resend_mech,1);
-                recv(&subloop);
-                if (subloop){
+                recv(&crc_check);
+                if (crc_check){
                     break;
                 }
             }
             _async = true;
-            if (!subloop){
-                return;
-            }
         }  
         // stream success response
         static uint8_t success = 0x0;
         _flush(&success,1);
-        return;
+    }
+    if (crc_check && (_rx.type &0x7f) < _functions_len){
+        _functions[_rx.type & 0x7f]();
     }
 }
 
